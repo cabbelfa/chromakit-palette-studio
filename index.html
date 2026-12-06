@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaKit — Pink & Brand Palette Studio</title>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --surface: #ffffff;
+      --text: #3b0722;
+      --muted: #831843;
+      --border: #fbcfe8;
+      --accent: #db2777;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1.25rem;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.dark-ui {
+      --bg: #160b12;
+      --surface: #23111c;
+      --text: #fdf2f8;
+      --muted: #f472b6;
+      --border: #4a1936;
+      --accent: #ec4899;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    select, button {
+      font: inherit;
+      padding: 0.58rem 0.95rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button:hover, select:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.14);
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid #ec4899;
+      outline-offset: 2px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .swatch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(131, 24, 67, 0.06);
+    }
+
+    .swatch-color {
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.85rem;
+      transition: background-color 0.25s ease;
+    }
+
+    .swatch-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #111827;
+    }
+
+    .lock-btn {
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
+      border: none;
+      border-radius: 0.45rem;
+    }
+
+    .swatch-info {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .hex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .picker-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 0.35rem;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .hex-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .copy-btn {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    .contrast-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .brand-mockup {
+      border-radius: 0.75rem;
+      padding: 1.75rem;
+      transition: all 0.25s ease;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .brand-mockup {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mockup-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .mockup-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .mockup-cta {
+      display: inline-block;
+      margin-top: 0.9rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      border: none;
+    }
+
+    .mockup-card {
+      padding: 1.1rem;
+      border-radius: 0.65rem;
+    }
+
+    .saved-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .saved-strip {
+      display: flex;
+      height: 36px;
+      border-radius: 0.4rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .saved-strip span {
+      flex: 1;
+    }
+
+    .saved-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #831843;
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      border-radius: 0.55rem;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ChromaKit — Pink &amp; Brand Palette Studio</h1>
+        <p class="subtitle">Generate custom pink variants and brand color palettes, fine-tune individual swatches, check WCAG contrast, and save favorites.</p>
+      </div>
+      <div class="controls">
+        <select id="harmonySelect" aria-label="Color Harmony Mode">
+          <option value="pinks" selected>Pink Variants</option>
+          <option value="analogous">Analogous</option>
+          <option value="complementary">Complementary</option>
+          <option value="triadic">Triadic</option>
+          <option value="monochromatic">Monochromatic</option>
+        </select>
+        <button id="generateBtn" class="primary" type="button">Generate Palette (Space)</button>
+        <button id="savePaletteBtn" type="button">Save Palette</button>
+        <button id="exportCssBtn" type="button">Copy CSS</button>
+        <button id="themeToggleBtn" type="button" aria-pressed="false">Dark UI</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="palette-grid" id="paletteGrid" aria-label="Generated Color Swatches"></section>
+
+      <section class="panel" aria-label="Live Brand Preview">
+        <div class="panel-header">
+          <h2>Live Brand Kit Preview</h2>
+          <span class="subtitle">Automatically styled with your active 5-color palette</span>
+        </div>
+        <div class="brand-mockup" id="brandMockup">
+          <div>
+            <span class="mockup-pill" id="mockupPill">NEW COLLECTION</span>
+            <h3 class="mockup-title" id="mockupTitle">See your pink palette in action</h3>
+            <p id="mockupBody">Test how your blush background, soft surface, primary pink button, and accent badge look together before exporting your CSS variables.</p>
+            <button class="mockup-cta" id="mockupCta" type="button">Primary Action</button>
+          </div>
+          <div class="mockup-card" id="mockupCard">
+            <strong>Brand Card Preview</strong>
+            <p style="font-size:0.9rem; margin-top:0.35rem;">Use this card to verify readability and visual hierarchy across your chosen shades.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Saved Favorite Palettes">
+        <div class="panel-header">
+          <h2>Saved Brand Palettes</h2>
+          <span class="subtitle" id="savedCount">0 saved palettes</span>
+        </div>
+        <div class="saved-list" id="savedList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+  <script>
+    const roles = ["Background", "Surface", "Primary", "Accent", "Dark Berry"];
+    let palette = [
+      { hex: "#FFF1F5", locked: false },
+      { hex: "#FCE7F3", locked: false },
+      { hex: "#DB2777", locked: false },
+      { hex: "#F472B6", locked: false },
+      { hex: "#500724", locked: false }
+    ];
+
+    let savedPalettes = JSON.parse(localStorage.getItem("chromakit_saved") || "[]");
+
+    const paletteGrid = document.getElementById("paletteGrid");
+    const harmonySelect = document.getElementById("harmonySelect");
+    const generateBtn = document.getElementById("generateBtn");
+    const savePaletteBtn = document.getElementById("savePaletteBtn");
+    const exportCssBtn = document.getElementById("exportCssBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const savedList = document.getElementById("savedList");
+    const savedCount = document.getElementById("savedCount");
+    const toast = document.getElementById("toast");
+
+    function hslToHex(h, s, l) {
+      s /= 100;
+      l /= 100;
+      const k = n => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      const toHex = x => Math.round(x * 255).toString(16).padStart(2, "0");
+      return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`.toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function getLuminance({ r, g, b }) {
+      const [rs, gs, bs] = [r, g, b].map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function getContrastRatio(hex1, hex2) {
+      const l1 = getLuminance(hexToRgb(hex1));
+      const l2 = getLuminance(hexToRgb(hex2));
+      const brightest = Math.max(l1, l2);
+      const darkest = Math.min(l1, l2);
+      return ((brightest + 0.05) / (darkest + 0.05)).toFixed(2);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function generateColors() {
+      const mode = harmonySelect.value;
+      const baseHue = Math.floor(Math.random() * 360);
+      let newHexes = [];
+
+      if (mode === "pinks") {
+        // Hues across blush, rose, bubblegum, hot pink, magenta, and berry (315°–355°)
+        const pinkHues = [318, 326, 334, 342, 350];
+        const pickPinkHue = () => pinkHues[Math.floor(Math.random() * pinkHues.length)] + Math.floor(Math.random() * 7 - 3);
+        newHexes = [
+          hslToHex(pickPinkHue(), Math.floor(Math.random() * 25 + 65), Math.floor(Math.random() * 4 + 94)), // Soft blush background
+          hslToHex(pickPinkHue(), Math.floor(Math.random() * 25 + 65), Math.floor(Math.random() * 6 + 85)), // Pastel rose surface
+          hslToHex(pickPinkHue(), Math.floor(Math.random() * 18 + 76), Math.floor(Math.random() * 10 + 44)), // Vibrant primary pink
+          hslToHex(pickPinkHue(), Math.floor(Math.random() * 16 + 80), Math.floor(Math.random() * 12 + 56)), // Bright bubblegum/magenta accent
+          hslToHex(pickPinkHue(), Math.floor(Math.random() * 20 + 68), Math.floor(Math.random() * 6 + 13))   // Deep berry/plum ink
+        ];
+      } else if (mode === "analogous") {
+        newHexes = [
+          hslToHex(baseHue, 35, 95),
+          hslToHex((baseHue + 20) % 360, 45, 86),
+          hslToHex((baseHue + 35) % 360, 75, 48),
+          hslToHex((baseHue + 55) % 360, 80, 56),
+          hslToHex(baseHue, 45, 14)
+        ];
+      } else if (mode === "complementary") {
+        const compHue = (baseHue + 180) % 360;
+        newHexes = [
+          hslToHex(baseHue, 30, 96),
+          hslToHex(baseHue, 35, 88),
+          hslToHex(baseHue, 76, 46),
+          hslToHex(compHue, 82, 52),
+          hslToHex(baseHue, 40, 13)
+        ];
+      } else if (mode === "triadic") {
+        newHexes = [
+          hslToHex(baseHue, 32, 96),
+          hslToHex((baseHue + 120) % 360, 40, 88),
+          hslToHex(baseHue, 74, 46),
+          hslToHex((baseHue + 240) % 360, 78, 52),
+          hslToHex(baseHue, 42, 14)
+        ];
+      } else {
+        newHexes = [
+          hslToHex(baseHue, 35, 96),
+          hslToHex(baseHue, 45, 84),
+          hslToHex(baseHue, 70, 52),
+          hslToHex(baseHue, 78, 36),
+          hslToHex(baseHue, 60, 14)
+        ];
+      }
+
+      palette = palette.map((item, idx) =>
+        item.locked ? item : { hex: newHexes[idx], locked: false }
+      );
+      render();
+    }
+
+    function render() {
+      paletteGrid.innerHTML = "";
+      palette.forEach((item, index) => {
+        const whiteContrast = getContrastRatio(item.hex, "#FFFFFF");
+        const blackContrast = getContrastRatio(item.hex, "#111827");
+        const bestText = Number(whiteContrast) >= Number(blackContrast) ? "#FFFFFF" : "#111827";
+        const bestRatio = Math.max(Number(whiteContrast), Number(blackContrast)).toFixed(2);
+        const wcag = bestRatio >= 4.5 ? "AA Pass" : "Large Text";
+
+        const card = document.createElement("article");
+        card.className = "swatch-card";
+        card.innerHTML = `
+          <div class="swatch-color" style="background-color: ${item.hex}; color: ${bestText};">
+            <div class="swatch-actions">
+              <span class="badge">${roles[index]}</span>
+              <button class="lock-btn" type="button" data-index="${index}" aria-pressed="${item.locked}">
+                ${item.locked ? "Locked" : "Lock"}
+              </button>
+            </div>
+            <span style="font-size:0.8rem; font-weight:600;">Contrast: ${bestRatio}:1 (${wcag})</span>
+          </div>
+          <div class="swatch-info">
+            <div class="hex-row">
+              <div class="picker-group">
+                <input type="color" value="${item.hex}" data-picker="${index}" aria-label="Pick custom color for ${roles[index]}" />
+                <span class="hex-code">${item.hex}</span>
+              </div>
+              <button class="copy-btn" type="button" data-copy="${item.hex}">Copy</button>
+            </div>
+            <span class="contrast-note">Best text: ${bestText === "#FFFFFF" ? "White" : "Dark"}</span>
+          </div>
+        `;
+        paletteGrid.appendChild(card);
+      });
+
+      const [bg, surface, primary, accent, ink] = palette.map(p => p.hex);
+      const mockup = document.getElementById("brandMockup");
+      const pill = document.getElementById("mockupPill");
+      const cta = document.getElementById("mockupCta");
+      const card = document.getElementById("mockupCard");
+
+      mockup.style.backgroundColor = bg;
+      mockup.style.color = ink;
+      mockup.style.border = `1px solid ${surface}`;
+
+      pill.style.backgroundColor = accent;
+      pill.style.color = Number(getContrastRatio(accent, "#FFFFFF")) >= 4.5 ? "#FFFFFF" : "#111827";
+
+      cta.style.backgroundColor = primary;
+      cta.style.color = Number(getContrastRatio(primary, "#FFFFFF")) >= 4.5 ? "#FFFFFF" : "#111827";
+
+      card.style.backgroundColor = surface;
+      card.style.color = Number(getContrastRatio(surface, ink)) >= 4.5 ? ink : "#111827";
+    }
+
+    function renderSaved() {
+      savedCount.textContent = `${savedPalettes.length} saved palette${savedPalettes.length === 1 ? "" : "s"}`;
+      if (savedPalettes.length === 0) {
+        savedList.innerHTML = `<p class="subtitle">No palettes saved yet. Click "Save Palette" above to bookmark your favorite pink combinations.</p>`;
+        return;
+      }
+
+      savedList.innerHTML = savedPalettes.map((hexList, idx) => `
+        <div class="saved-item">
+          <div class="saved-strip">
+            ${hexList.map(h => `<span style="background:${h}" title="${h}"></span>`).join("")}
+          </div>
+          <div class="saved-actions">
+            <span>Palette #${idx + 1}</span>
+            <div>
+              <button type="button" class="copy-btn" data-load="${idx}">Load</button>
+              <button type="button" class="copy-btn" data-delete="${idx}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    paletteGrid.addEventListener("click", (e) => {
+      const lockBtn = e.target.closest(".lock-btn");
+      const copyBtn = e.target.closest(".copy-btn");
+
+      if (lockBtn) {
+        const idx = Number(lockBtn.dataset.index);
+        palette[idx].locked = !palette[idx].locked;
+        render();
+      } else if (copyBtn) {
+        const hex = copyBtn.dataset.copy;
+        navigator.clipboard.writeText(hex);
+        showToast(`Copied ${hex}`);
+      }
+    });
+
+    paletteGrid.addEventListener("input", (e) => {
+      if (e.target.matches('input[type="color"]')) {
+        const idx = Number(e.target.dataset.picker);
+        palette[idx].hex = e.target.value.toUpperCase();
+        palette[idx].locked = true;
+        render();
+      }
+    });
+
+    savePaletteBtn.addEventListener("click", () => {
+      const hexList = palette.map(p => p.hex);
+      savedPalettes.unshift(hexList);
+      localStorage.setItem("chromakit_saved", JSON.stringify(savedPalettes));
+      renderSaved();
+      showToast("Saved pink palette to your browser!");
+    });
+
+    savedList.addEventListener("click", (e) => {
+      const loadBtn = e.target.closest("[data-load]");
+      const delBtn = e.target.closest("[data-delete]");
+      if (loadBtn) {
+        const idx = Number(loadBtn.dataset.load);
+        palette = savedPalettes[idx].map(hex => ({ hex, locked: false }));
+        render();
+        showToast(`Loaded Palette #${idx + 1}`);
+      } else if (delBtn) {
+        const idx = Number(delBtn.dataset.delete);
+        savedPalettes.splice(idx, 1);
+        localStorage.setItem("chromakit_saved", JSON.stringify(savedPalettes));
+        renderSaved();
+      }
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-ui");
+      themeToggleBtn.textContent = isDark ? "Light UI" : "Dark UI";
+      themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+    });
+
+    generateBtn.addEventListener("click", generateColors);
+    harmonySelect.addEventListener("change", generateColors);
+
+    exportCssBtn.addEventListener("click", () => {
+      const cssVars = `:root {\n  --color-bg: ${palette[0].hex};\n  --color-surface: ${palette[1].hex};\n  --color-primary: ${palette[2].hex};\n  --color-accent: ${palette[3].hex};\n  --color-ink: ${palette[4].hex};\n}`;
+      navigator.clipboard.writeText(cssVars);
+      showToast("Copied CSS :root variables!");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["BUTTON", "SELECT", "INPUT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        generateColors();
+      }
+    });
+
+    render();
+    renderSaved();
+  </script>
+</body>
+</html>
